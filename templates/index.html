@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050d12;
+      --surface: #0a1a24;
+      --border: #0e3347;
+      --accent: #00d4aa;
+      --accent2: #0099cc;
+      --text: #e0f4f8;
+      --muted: #4a7a8a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d4aa, #0099cc, #00cc66);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      letter-spacing: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 700px;
+      margin-bottom: 24px;
+    }
+
+    .card label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .upload-area:hover {
+      border-color: var(--accent);
+      background: rgba(240, 165, 0, 0.05);
+    }
+
+    .upload-area input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .upload-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    .upload-area p {
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .upload-area .file-name {
+      color: var(--accent);
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      background: #0a2030;
+      border: 1px solid #00d4aa;
+      border-radius: 10px;
+      color: #e0f4f8;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    select option {
+      background: #0a2030;
+      color: #e0f4f8;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    button {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(240, 165, 0, 0.1);
+    }
+
+    button .btn-icon {
+      font-size: 1.5rem;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 700px;
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    #sonuc {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1s infinite;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0;
+    }
+    </style>
+</head>
+<body>
+    <div class="header">
+    <h1>AI Study Assistant</h1>
+    <p>// PDF yükle → AI analiz etsin</p>
+  </div>
+
+    <div class="card">
+        <label>📄 PDF Dosyası</label>
+        <div class="upload-area">
+            <input type="file" id="pdfDosyasi" accept=".pdf">
+            <div class="upload-icon">⬆️</div>
+            <p>Dosyayı buraya sürükle veya tıkla</p>
+            <div class="file-name" id="dosyaAdi"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <label>🌐 Çıktı Dili</label>
+        <select id="dil">
+            <option value="Türkçe">Türkçe</option>
+            <option value="İngilizce">İngilizce</option>
+            <option value="Almanca">Almanca</option>
+            <option value="Fransızca">Fransızca</option>
+            <option value="İspanyolca">İspanyolca</option>
+            <option value="Japonca">Japonca</option>
+            <option value="Arapça">Arapça</option>
+        </select>
+
+        <div class="divider"></div>
+        <label>⚡ Analiz Türü</label>
+        <div class="buttons">
+            <button id="ozet">
+        <span class="btn-icon">📌</span>
+        Özet Çıkar
+      </button>
+      <button id="noktalar">
+        <span class="btn-icon">🔑</span>
+        Önemli Noktalar
+      </button>
+      <button id="sorular">
+        <span class="btn-icon">💡</span>
+        Soru Üret
+      </button>
+        </div>
+    </div>
+    
+    <div class="result-card" id="resultCard">
+    <div class="result-label" id="resultLabel">Sonuç</div>
+    <div id="sonuc"></div>
+  </div>
+</body>
+<script>
+// Tarayıcının dilini oku
+const tarayiciDili = navigator.language || navigator.userLanguage
+
+// Dil kodunu bizim dropdown'a çevir
+const dilHaritasi = {
+  'tr': 'Türkçe',
+  'en': 'İngilizce',
+  'de': 'Almanca',
+  'fr': 'Fransızca',
+  'es': 'İspanyolca',
+  'ja': 'Japonca',
+  'ar': 'Arapça'
+}
+
+// İlk iki harfi al (örn: "tr-TR" → "tr")
+const dilKodu = tarayiciDili.slice(0, 2).toLowerCase()
+
+// Dropdown'ı otomatik seç
+const dilSecimi = dilHaritasi[dilKodu]
+if (dilSecimi) {
+  document.getElementById('dil').value = dilSecimi
+}
+
+   // Dosya seçilince adını göster
+    document.getElementById('pdfDosyasi').addEventListener('change', function() {
+      const dosya = this.files[0]
+      if (dosya) {
+        document.getElementById('dosyaAdi').textContent = '✓ ' + dosya.name
+      }
+    })
+
+    function analizeGonder(gorev) {
+      const dosya = document.getElementById('pdfDosyasi').files[0]
+
+      if (!dosya) {
+        alert('Lütfen önce bir PDF seç!')
+        return
+      }
+
+      const dil = document.getElementById('dil').value
+      const formData = new FormData()
+      formData.append('pdf', dosya)
+      formData.append('dil', dil)
+      formData.append('gorev', gorev)
+
+      const etiketler = {
+        ozet: '📌 ÖZET',
+        noktalar: '🔑 ÖNEMLİ NOKTALAR',
+        sorular: '💡 SORULAR'
+      }
+
+      const resultCard = document.getElementById('resultCard')
+      const sonuc = document.getElementById('sonuc')
+      const resultLabel = document.getElementById('resultLabel')
+
+      resultCard.classList.add('visible')
+      resultLabel.textContent = etiketler[gorev]
+      sonuc.innerHTML = `
+        <div class="loading">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <span>AI düşünüyor...</span>
+        </div>
+      `
+
+      fetch('/analiz', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        sonuc.textContent = data.mesaj
+      })
+    }
+
+    document.getElementById('ozet').addEventListener('click', function() {
+      analizeGonder('ozet')
+    })
+    document.getElementById('noktalar').addEventListener('click', function() {
+      analizeGonder('noktalar')
+    })
+    document.getElementById('sorular').addEventListener('click', function() {
+      analizeGonder('sorular')
+    })
+</script>
+</html>
