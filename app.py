@@ -13,6 +13,7 @@ def analiz():
     dosya = request.files['pdf']
     dil = request.form.get('dil', 'Türkçe')
     gorev = request.form.get('gorev', 'ozet')
+    sistem_prompt = request.form.get('sistemPrompt', '')
 
     metin = ""
     with pdfplumber.open(dosya) as pdf:
@@ -20,18 +21,54 @@ def analiz():
             metin += sayfa.extract_text()
 
     if gorev == 'ozet':
-        prompt = f"Sen sadece {dil} dilinde cevap veren bir asistansın. Başka dil kullanman kesinlikle yasaktır. Aşağıdaki metni {dil} dilinde detaylı özetle. Konuyu hiç bilmeyen biri anlayacak şekilde açıkla:\n\n" + metin
+        prompt = f"""Sen bir ders çalışma asistanısın. {sistem_prompt}
+ZORUNLU KURAL: Cevabını YALNIZCA {dil} dilinde yaz.
+
+Aşağıdaki ders notunu {dil} dilinde özetle. KISA YAZMA, en az 6-8 paragraf yaz.
+- Konuyu hiç bilmeyen birine ders verir gibi anlat
+- Her kavramı gerçek hayat örneğiyle açıkla
+- Teknik terimleri mutlaka tanımla
+- Kavramlar arasındaki bağlantıları göster
+- Eksik bırakma, her konuya gir
+
+Metin:
+{metin}"""
+
     elif gorev == 'noktalar':
-        prompt = f"Sen sadece {dil} dilinde cevap veren bir asistansın. Başka dil kullanman kesinlikle yasaktır. Aşağıdaki metnin en önemli noktalarını {dil} dilinde madde madde listele. Her maddeyi detaylıca açıkla:\n\n" + metin
+        prompt = f"""Sen bir ders çalışma asistanısın. {sistem_prompt}
+ZORUNLU KURAL: Cevabını YALNIZCA {dil} dilinde yaz.
+
+Aşağıdaki ders notunun önemli noktalarını {dil} dilinde listele. Her madde KISA OLMASIN, detaylı açıkla.
+- En az 8-10 madde yaz
+- Her madde minimum 3-4 cümle olsun
+- Her maddeye gerçek hayat örneği ekle
+- Neden önemli olduğunu açıkla
+- Kavramlar arası bağlantıları göster
+
+Metin:
+{metin}"""
+
     elif gorev == 'sorular':
-        prompt = f"Sen sadece {dil} dilinde cevap veren bir asistansın. Başka dil kullanman kesinlikle yasaktır. Aşağıdaki metni okuyan bir öğrenciyi sınavda test etmek için {dil} dilinde 5 soru üret. Her sorunun cevabını da yaz:\n\n" + metin
+        prompt = f"""Sen bir ders çalışma asistanısın. {sistem_prompt}
+ZORUNLU KURAL: Cevabını YALNIZCA {dil} dilinde yaz.
+
+Aşağıdaki ders notundan {dil} dilinde 5 sınav sorusu üret.
+- 2 kolay, 2 orta, 1 zor soru yaz
+- Her sorunun cevabı detaylı olsun, minimum 4-5 cümle
+- Sadece ezber değil, anlama gerektiren sorular sor
+- Cevaplarda örnekler kullan
+
+Metin:
+{metin}"""
 
     cevap = requests.post("http://localhost:11434/api/generate", json={
-        "model": "llama3",
+        "model": "mistral",
+        "system": f"Sen yalnızca {dil} dilinde cevap veren bir eğitim asistanısın. Ne olursa olsun başka dil kullanma. {sistem_prompt}",
         "prompt": prompt,
         "stream": False,
         "options": {
-            "num_predict": 2048
+            "num_predict": 4096,
+            "temperature": 0.7
         }
     })
 

@@ -1,25 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Study Assistant</title>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital@0;1&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #050d12;
+  <meta charset="UTF-8">
+  <title>AI Study Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050d12;
       --surface: #0a1a24;
       --border: #0e3347;
       --accent: #00d4aa;
       --accent2: #0099cc;
       --text: #e0f4f8;
       --muted: #4a7a8a;
-        }
+    }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        body {
-      background: var(--bg);
+    body {
+      background: radial-gradient(ellipse at top, #051e2e 0%, #050d12 60%);
       color: var(--text);
       font-family: 'Syne', sans-serif;
       min-height: 100vh;
@@ -71,6 +70,22 @@
       margin-bottom: 12px;
     }
 
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      background: #0a2030;
+      border: 1px solid #0e3347;
+      border-radius: 10px;
+      color: #e0f4f8;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="text"]::placeholder { color: var(--muted); }
+
     .upload-area {
       border: 2px dashed var(--border);
       border-radius: 12px;
@@ -83,7 +98,7 @@
 
     .upload-area:hover {
       border-color: var(--accent);
-      background: rgba(240, 165, 0, 0.05);
+      background: rgba(0, 212, 170, 0.05);
     }
 
     .upload-area input {
@@ -94,10 +109,7 @@
       width: 100%;
     }
 
-    .upload-icon {
-      font-size: 2.5rem;
-      margin-bottom: 12px;
-    }
+    .upload-icon { font-size: 2.5rem; margin-bottom: 12px; }
 
     .upload-area p {
       color: var(--muted);
@@ -125,14 +137,8 @@
       transition: border-color 0.3s;
     }
 
-    select option {
-      background: #0a2030;
-      color: #e0f4f8;
-    }
-
-    select:focus {
-      border-color: var(--accent);
-    }
+    select option { background: #0a2030; color: #e0f4f8; }
+    select:focus { border-color: var(--accent); }
 
     .buttons {
       display: grid;
@@ -162,12 +168,10 @@
       border-color: var(--accent);
       color: var(--accent);
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(240, 165, 0, 0.1);
+      box-shadow: 0 8px 24px rgba(0, 212, 170, 0.1);
     }
 
-    button .btn-icon {
-      font-size: 1.5rem;
-    }
+    button .btn-icon { font-size: 1.5rem; }
 
     .result-card {
       background: var(--surface);
@@ -215,8 +219,7 @@
     }
 
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 8px; height: 8px;
       border-radius: 50%;
       background: var(--accent);
       animation: pulse 1s infinite;
@@ -230,89 +233,180 @@
       50% { opacity: 1; transform: scale(1.2); }
     }
 
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 24px 0;
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+    .mesaj-kullanici {
+      background: #0e3347;
+      border-radius: 12px 12px 4px 12px;
+      padding: 12px 16px;
+      align-self: flex-end;
+      max-width: 80%;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
     }
-    </style>
+
+    .mesaj-ai {
+      background: #0a2030;
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 12px 4px;
+      padding: 12px 16px;
+      align-self: flex-start;
+      max-width: 80%;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+  </style>
 </head>
 <body>
-    <div class="header">
-    <h1>AI Study Assistant</h1>
-    <p>// PDF yükle → AI analiz etsin</p>
+
+  <!-- ===== ONBOARDING EKRANI ===== -->
+  <div id="onboarding">
+    <div class="card">
+      <div class="header">
+        <h1>AI Study Assistant</h1>
+        <p>// Seni tanıyalım</p>
+      </div>
+
+      <label>🎓 Eğitim seviyeniz / Bölümünüz</label>
+      <input type="text" id="bolum" placeholder="Örn: Bilgisayar Müh. 2. sınıf">
+
+      <div class="divider"></div>
+
+      <label>📚 Şu an hangi konuya çalışıyorsunuz?</label>
+      <input type="text" id="konu" placeholder="Örn: Veri Yapıları, Tarih, Matematik">
+
+      <div class="divider"></div>
+
+      <label>🎭 Nasıl bir anlatım tarzı istersiniz?</label>
+      <input type="text" id="tarz" placeholder="Örn: Eğlenceli, akademik, çok basit">
+
+      <div class="divider"></div>
+
+      <button id="baslat" style="width:100%; justify-content:center;">
+        <span class="btn-icon">🚀</span>
+        Başlayalım
+      </button>
+    </div>
   </div>
+
+  <!-- ===== ANA EKRAN ===== -->
+  <div id="anaEkran" style="display:none; width:100%; flex-direction:column; align-items:center;">
+
+    <div class="header">
+      <h1>AI Study Assistant</h1>
+      <p>// PDF yükle → AI analiz etsin</p>
+    </div>
 
     <div class="card">
-        <label>📄 PDF Dosyası</label>
-        <div class="upload-area">
-            <input type="file" id="pdfDosyasi" accept=".pdf">
-            <div class="upload-icon">⬆️</div>
-            <p>Dosyayı buraya sürükle veya tıkla</p>
-            <div class="file-name" id="dosyaAdi"></div>
-        </div>
+      <label>📄 PDF Dosyası</label>
+      <div class="upload-area">
+        <input type="file" id="pdfDosyasi" accept=".pdf">
+        <div class="upload-icon">⬆️</div>
+        <p>Dosyayı buraya sürükle veya tıkla</p>
+        <div class="file-name" id="dosyaAdi"></div>
+      </div>
 
-        <div class="divider"></div>
+      <div class="divider"></div>
 
-        <label>🌐 Çıktı Dili</label>
-        <select id="dil">
-            <option value="Türkçe">Türkçe</option>
-            <option value="İngilizce">İngilizce</option>
-            <option value="Almanca">Almanca</option>
-            <option value="Fransızca">Fransızca</option>
-            <option value="İspanyolca">İspanyolca</option>
-            <option value="Japonca">Japonca</option>
-            <option value="Arapça">Arapça</option>
-        </select>
+      <label>🌐 Çıktı Dili</label>
+      <select id="dil">
+        <option value="Türkçe">Türkçe</option>
+        <option value="İngilizce">İngilizce</option>
+        <option value="Almanca">Almanca</option>
+        <option value="Fransızca">Fransızca</option>
+        <option value="İspanyolca">İspanyolca</option>
+        <option value="Japonca">Japonca</option>
+        <option value="Arapça">Arapça</option>
+      </select>
 
-        <div class="divider"></div>
-        <label>⚡ Analiz Türü</label>
-        <div class="buttons">
-            <button id="ozet">
-        <span class="btn-icon">📌</span>
-        Özet Çıkar
-      </button>
-      <button id="noktalar">
-        <span class="btn-icon">🔑</span>
-        Önemli Noktalar
-      </button>
-      <button id="sorular">
-        <span class="btn-icon">💡</span>
-        Soru Üret
-      </button>
-        </div>
+      <div class="divider"></div>
+
+      <label>⚡ Analiz Türü</label>
+      <div class="buttons">
+        <button id="ozet">
+          <span class="btn-icon">📌</span>
+          Özet Çıkar
+        </button>
+        <button id="noktalar">
+          <span class="btn-icon">🔑</span>
+          Önemli Noktalar
+        </button>
+        <button id="sorular">
+          <span class="btn-icon">💡</span>
+          Soru Üret
+        </button>
+      </div>
     </div>
-    
+
     <div class="result-card" id="resultCard">
-    <div class="result-label" id="resultLabel">Sonuç</div>
-    <div id="sonuc"></div>
+      <div class="result-label" id="resultLabel">Sonuç</div>
+      <div id="sonuc"></div>
+    </div>
+
+    <!-- SOHBET ALANI -->
+<div class="card" id="sohbetKarti" style="display:none;">
+  <div class="result-label">💬 SOHBET MODU</div>
+  
+  <div id="sohbetGecmisi" style="
+    min-height: 200px;
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  "></div>
+
+  <div class="divider"></div>
+
+  <div style="display: flex; gap: 12px;">
+    <input type="text" id="soruInput" placeholder="PDF hakkında bir şey sor...">
+    <button id="soruGonder" style="width: auto; padding: 14px 20px;">
+      <span class="btn-icon">➤</span>
+    </button>
   </div>
-</body>
-<script>
-// Tarayıcının dilini oku
-const tarayiciDili = navigator.language || navigator.userLanguage
+</div>
 
-// Dil kodunu bizim dropdown'a çevir
-const dilHaritasi = {
-  'tr': 'Türkçe',
-  'en': 'İngilizce',
-  'de': 'Almanca',
-  'fr': 'Fransızca',
-  'es': 'İspanyolca',
-  'ja': 'Japonca',
-  'ar': 'Arapça'
-}
+  </div>
 
-// İlk iki harfi al (örn: "tr-TR" → "tr")
-const dilKodu = tarayiciDili.slice(0, 2).toLowerCase()
+  <script>
+    let sistemPrompt = ""
 
-// Dropdown'ı otomatik seç
-const dilSecimi = dilHaritasi[dilKodu]
-if (dilSecimi) {
-  document.getElementById('dil').value = dilSecimi
-}
+    // Başlat butonuna tıklanınca
+    document.getElementById('baslat').addEventListener('click', function() {
+      const bolum = document.getElementById('bolum').value
+      const konu = document.getElementById('konu').value
+      const tarz = document.getElementById('tarz').value
 
-   // Dosya seçilince adını göster
+      if (!bolum || !konu || !tarz) {
+        alert('Lütfen tüm alanları doldur!')
+        return
+      }
+
+      // System prompt dinamik olarak oluşturuluyor
+      sistemPrompt = `Sen bir ders çalışma asistanısın. 
+Öğrencinin bölümü: ${bolum}
+Şu an çalıştığı konu: ${konu}
+İstediği anlatım tarzı: ${tarz}
+Tüm cevaplarında bu bilgilere göre davran. Anlatım tarzına sadık kal.`
+
+      document.getElementById('onboarding').style.display = 'none'
+      document.getElementById('anaEkran').style.display = 'flex'
+    })
+
+    // OS dili algılama
+    const tarayiciDili = navigator.language || navigator.userLanguage
+    const dilHaritasi = {
+      'tr': 'Türkçe', 'en': 'İngilizce', 'de': 'Almanca',
+      'fr': 'Fransızca', 'es': 'İspanyolca', 'ja': 'Japonca', 'ar': 'Arapça'
+    }
+    const dilKodu = tarayiciDili.slice(0, 2).toLowerCase()
+    const dilSecimi = dilHaritasi[dilKodu]
+    if (dilSecimi) {
+      document.getElementById('dil').value = dilSecimi
+    }
+
+    // Dosya seçilince adını göster
     document.getElementById('pdfDosyasi').addEventListener('change', function() {
       const dosya = this.files[0]
       if (dosya) {
@@ -333,6 +427,7 @@ if (dilSecimi) {
       formData.append('pdf', dosya)
       formData.append('dil', dil)
       formData.append('gorev', gorev)
+      formData.append('sistemPrompt', sistemPrompt)
 
       const etiketler = {
         ozet: '📌 ÖZET',
@@ -365,14 +460,10 @@ if (dilSecimi) {
       })
     }
 
-    document.getElementById('ozet').addEventListener('click', function() {
-      analizeGonder('ozet')
-    })
-    document.getElementById('noktalar').addEventListener('click', function() {
-      analizeGonder('noktalar')
-    })
-    document.getElementById('sorular').addEventListener('click', function() {
-      analizeGonder('sorular')
-    })
-</script>
+    document.getElementById('ozet').addEventListener('click', function() { analizeGonder('ozet') })
+    document.getElementById('noktalar').addEventListener('click', function() { analizeGonder('noktalar') })
+    document.getElementById('sorular').addEventListener('click', function() { analizeGonder('sorular') })
+  </script>
+
+</body>
 </html>
